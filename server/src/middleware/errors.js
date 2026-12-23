@@ -35,7 +35,7 @@ export function errorHandler(err, req, res, next) {
   }
 
   // ApiError, plus body-parser errors such as malformed JSON.
-  if (err.status >= 400 && err.status < 500) {
+  if (err instanceof ApiError || (err.status >= 400 && err.status < 500)) {
     const message = err.type === 'entity.parse.failed' ? 'Request body is not valid JSON' : err.message;
     return res.status(err.status).json({ error: { message } });
   }

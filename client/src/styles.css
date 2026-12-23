@@ -113,6 +113,13 @@ form > .primary { justify-self: start; }
 .block-list li { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem 4.6rem auto auto; gap: 0.4rem; }
 .block-list + button { justify-self: start; }
 
+.song-search { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.song-search form { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: start; }
+.song-search form > button { margin-top: 1.85rem; }
+.search-results { margin-top: 0.75rem; max-height: 260px; overflow-y: auto; }
+.search-results button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: 0.6rem 0.75rem; text-align: left; white-space: normal; border-color: transparent; }
+.search-results span { overflow-wrap: anywhere; }
+
 /* Live session */
 .live { min-height: 100vh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem clamp(1.25rem, 5vw, 4rem) 2rem; border-top: 12px solid var(--now); }
 .live-energy-1 { --now: var(--e1); }

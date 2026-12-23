@@ -45,6 +45,43 @@ describe('songs', () => {
   });
 });
 
+describe('song search', () => {
+  // Replaces the call to Apple, so tests never depend on the internet.
+  const fakeApple = (t, reply) => {
+    const fake = t.mock.method(globalThis, 'fetch', reply);
+    t.mock.method(console, 'error', () => {});
+    return fake;
+  };
+
+  test('returns only the details RepBeat needs', async (t) => {
+    const track = { trackId: 1, trackName: 'Goku Hardstyle', artistName: 'Sample', trackTimeMillis: 214600, price: 9 };
+    const tooLong = { ...track, trackId: 2, trackTimeMillis: 9_000_000 };
+    const fake = fakeApple(t, async () => Response.json({ results: [track, tooLong] }));
+    const res = await request(app).get('/api/songs/search').query({ term: 'goku & vegeta' }).expect(200);
+    assert.deepEqual(res.body, [{ id: 1, title: 'Goku Hardstyle', artist: 'Sample', durationSec: 215 }]);
+    assert.equal(new URL(fake.mock.calls[0].arguments[0]).searchParams.get('term'), 'goku & vegeta');
+  });
+
+  test('returns an empty list when nothing matches', async (t) => {
+    fakeApple(t, async () => Response.json({ results: [] }));
+    assert.deepEqual((await request(app).get('/api/songs/search?term=zzzz').expect(200)).body, []);
+  });
+
+  test('explains when Apple is unreachable or refuses', async (t) => {
+    fakeApple(t, async () => { throw new Error('offline'); });
+    const res = await request(app).get('/api/songs/search?term=goku').expect(502);
+    assert.match(res.body.error.message, /type the details yourself/);
+    globalThis.fetch.mock.mockImplementation(async () => new Response('', { status: 403 }));
+    await request(app).get('/api/songs/search?term=goku').expect(502);
+  });
+
+  test('rejects an empty search without calling Apple', async (t) => {
+    const fake = fakeApple(t, async () => Response.json({ results: [] }));
+    await request(app).get('/api/songs/search?term=%20').expect(400);
+    assert.equal(fake.mock.callCount(), 0);
+  });
+});
+
 describe('workouts', () => {
   test('create, update and delete with embedded blocks', async () => {
     const workout = await post('/api/workouts', WORKOUT);

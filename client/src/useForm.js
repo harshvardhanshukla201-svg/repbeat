@@ -16,6 +16,7 @@ export function useForm(initialValues, onSubmit) {
       await onSubmit(values);
     } catch (err) {
       setError(err);
+    } finally {
       setSaving(false);
     }
   }

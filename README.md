@@ -14,6 +14,7 @@ RepBeat builds a playlist around your workout, so soft songs play while you warm
 
 - **Workouts** made of blocks: warm-up, heavy, light and cool-down, each with a length
 - **Song library** with an energy rating from 1 to 5, coloured like competition weight plates
+- **Song search** that fills in the title, artist and length, with no login or API key
 - **Playlist builder** that matches songs to blocks and gives a reason for every choice
 - **New and proven songs:** a song you haven't tested never plays during a heavy set
 - **Live session** that plays your own audio files, or keeps time while you use another music app
@@ -26,6 +27,7 @@ RepBeat builds a playlist around your workout, so soft songs play while you warm
 - **MongoDB** with Mongoose
 - **Express 5** on **Node.js**
 - **React** with Vite and plain CSS
+- **iTunes Search API** for song details
 - **IndexedDB** for audio files, which stay in the browser and are never uploaded
 - **Tests:** Node's built-in test runner, Supertest and an in-memory MongoDB
 
@@ -59,7 +61,7 @@ For a production-style run, use `npm run build` and then `npm start`. Express se
 npm test
 ```
 
-There are 20 tests: 12 for the playlist rules, and 8 for the API, its validation and what is saved. They use the same MongoDB binary as `npm run local`.
+There are 24 tests: 12 for the playlist rules, and 12 for the API, its validation, song search and what is saved. Song search is tested with a stand-in for Apple's service, so the tests don't need the internet for it. They use the same MongoDB binary as `npm run local`.
 
 ## How the playlist is built
 
@@ -94,7 +96,7 @@ server/src/
   server.js        reads settings, connects to MongoDB, starts listening
   routes/          URL to controller mapping
   controllers/     request handling
-  services/        the playlist rules
+  services/        the playlist rules and song search
   models/          Mongoose schemas and validation
   middleware/      id checks and the shared error handler
 server/tests/      automated tests
@@ -113,6 +115,7 @@ server/tests/      automated tests
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET, POST | `/api/songs` | List or add songs |
+| GET | `/api/songs/search?term=` | Find song details online |
 | PATCH, DELETE | `/api/songs/:id` | Edit or delete a song |
 | GET, POST | `/api/workouts` | List or add workouts |
 | PATCH, DELETE | `/api/workouts/:id` | Edit or delete a workout |
@@ -128,6 +131,8 @@ Errors always look like `{ "error": { "message": "...", "fields": { "title": "..
 - There are no user accounts. Anyone who can reach the app shares the same data, so do not deploy it publicly with private data.
 - Audio files stay in the browser where you added them. Your phone and laptop each need their own copy.
 - Phones may pause the page when the screen locks.
+- Song search finds details, not full songs. To hear a song in RepBeat, add your own audio file.
+- Apple limits song search to about 20 searches a minute.
 - There is no Spotify or YouTube playback.
 - The playlist rules and API have automated tests. The React app was checked by hand.
 

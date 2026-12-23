@@ -40,6 +40,7 @@ const resource = (path) => ({
 
 export const songsApi = resource('/songs');
 export const workoutsApi = resource('/workouts');
+export const searchSongs = (term) => request(`/songs/search?${new URLSearchParams({ term })}`);
 export const playlistsApi = {
   list: () => request('/playlists'),
   generate: (workoutId) => request(`/workouts/${workoutId}/playlists`, { method: 'POST' }),
