@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.log
+# Local database files and personal notes
+server/.data/
+notes/
+.claude/

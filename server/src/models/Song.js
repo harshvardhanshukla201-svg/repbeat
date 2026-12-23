@@ -1,0 +1,37 @@
+import mongoose from 'mongoose';
+
+const songSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, 'Song title is required'],
+      trim: true,
+      maxlength: [120, 'Title must be 120 characters or fewer'],
+    },
+    artist: {
+      type: String,
+      trim: true,
+      maxlength: [120, 'Artist must be 120 characters or fewer'],
+      default: '',
+    },
+    durationSec: {
+      type: Number,
+      required: [true, 'Song length is required'],
+      min: [10, 'A song must be at least 10 seconds long'],
+      max: [3600, 'A song must be 60 minutes or shorter'],
+    },
+    energy: {
+      type: Number,
+      required: [true, 'Energy is required'],
+      min: [1, 'Energy must be from 1 to 5'],
+      max: [5, 'Energy must be from 1 to 5'],
+      validate: { validator: Number.isInteger, message: 'Energy must be a whole number' },
+    },
+    // A proven song is one the user already knows and likes.
+    // Only proven songs may play in heavy blocks.
+    proven: { type: Boolean, default: false },
+  },
+  { timestamps: true, versionKey: false },
+);
+
+export const Song = mongoose.model('Song', songSchema);
