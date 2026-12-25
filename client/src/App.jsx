@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { playlistsApi, songsApi, waitForServer, workoutsApi } from './api.js';
+import HomeView from './components/HomeView.jsx';
 import LiveSession from './components/LiveSession.jsx';
+import PlaylistPage from './components/PlaylistPage.jsx';
 import PlaylistsView from './components/PlaylistsView.jsx';
 import SongsView from './components/SongsView.jsx';
+import WorkoutPage from './components/WorkoutPage.jsx';
 import WorkoutsView from './components/WorkoutsView.jsx';
+import { navigate, useRoute } from './route.js';
+import { withTransition } from './transition.js';
 
-const TABS = [
+const MENU = [
+  ['home', 'Home'],
   ['workouts', 'Workouts'],
   ['songs', 'Songs'],
   ['playlists', 'Playlists'],
@@ -14,9 +20,7 @@ const TABS = [
 export default function App() {
   const [data, setData] = useState(null); // { songs, workouts, playlists }
   const [error, setError] = useState('');
-  const [tab, setTab] = useState('workouts');
-  const [openPlaylistId, setOpenPlaylistId] = useState(null);
-  const [livePlaylist, setLivePlaylist] = useState(null);
+  const { page, id } = useRoute();
 
   const reload = useCallback(async () => {
     try {
@@ -26,8 +30,10 @@ export default function App() {
         workoutsApi.list(),
         playlistsApi.list(),
       ]);
-      setData({ songs, workouts, playlists });
-      setError('');
+      await withTransition(() => {
+        setData({ songs, workouts, playlists });
+        setError('');
+      });
     } catch (err) {
       setError(err.message);
     }
@@ -51,32 +57,67 @@ export default function App() {
 
   const generatePlaylist = async (workoutId) => {
     const playlist = await runAction(() => playlistsApi.generate(workoutId));
-    if (playlist) {
-      setOpenPlaylistId(playlist._id);
-      setTab('playlists');
-    }
+    if (playlist) navigate(`playlists/${playlist._id}`);
   };
 
-  if (livePlaylist) {
+  // The one workout or playlist named in the address, if there is one.
+  const workout = page === 'workouts' && data?.workouts.find((item) => item._id === id);
+  const playlist = ['playlists', 'live'].includes(page) && data?.playlists.find((item) => item._id === id);
+
+  if (page === 'live' && playlist) {
     return (
       <LiveSession
-        playlist={livePlaylist}
+        playlist={playlist}
         songs={data.songs}
         onProve={(songId) => runAction(() => songsApi.update(songId, { proven: true }))}
-        onExit={() => setLivePlaylist(null)}
+        onExit={() => navigate(`playlists/${playlist._id}`)}
       />
     );
+  }
+
+  function renderPage() {
+    if (workout) {
+      return (
+        <WorkoutPage
+          key={id}
+          workout={workout}
+          songs={data.songs}
+          reload={reload}
+          runAction={runAction}
+          onGenerate={generatePlaylist}
+        />
+      );
+    }
+    if (playlist) {
+      return (
+        <PlaylistPage
+          key={id}
+          playlist={playlist}
+          workouts={data.workouts}
+          runAction={runAction}
+          onGenerate={generatePlaylist}
+        />
+      );
+    }
+    if (page === 'home') return <HomeView {...data} onGenerate={generatePlaylist} />;
+    if (page === 'workouts' && !id) return <WorkoutsView workouts={data.workouts} reload={reload} />;
+    if (page === 'songs') return <SongsView songs={data.songs} reload={reload} runAction={runAction} />;
+    if (page === 'playlists' && !id) return <PlaylistsView playlists={data.playlists} />;
+    return <p className="empty">This page doesn't exist, or it was deleted. <a href="#/">Go home</a></p>;
   }
 
   return (
     <div className="page">
       <header className="page-header">
-        <h1>RepBeat</h1>
+        <h1>
+          <a href="#/">
+            <img src="/logo.svg" alt="" />
+            RepBeat
+          </a>
+        </h1>
         <nav aria-label="Main">
-          {TABS.map(([id, label]) => (
-            <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-              {label}
-            </button>
+          {MENU.map(([name, label]) => (
+            <a key={name} href={`#/${name}`} aria-current={page === name ? 'page' : undefined}>{label}</a>
           ))}
         </nav>
       </header>
@@ -90,26 +131,7 @@ export default function App() {
 
       <main>
         {!data && !error && <p className="empty">Loading…</p>}
-        {data && tab === 'workouts' && (
-          <WorkoutsView
-            workouts={data.workouts}
-            reload={reload}
-            runAction={runAction}
-            onGenerate={generatePlaylist}
-          />
-        )}
-        {data && tab === 'songs' && <SongsView songs={data.songs} reload={reload} runAction={runAction} />}
-        {data && tab === 'playlists' && (
-          <PlaylistsView
-            playlists={data.playlists}
-            workouts={data.workouts}
-            openId={openPlaylistId}
-            onOpen={setOpenPlaylistId}
-            onGenerate={generatePlaylist}
-            onStart={setLivePlaylist}
-            runAction={runAction}
-          />
-        )}
+        {data && renderPage()}
       </main>
     </div>
   );

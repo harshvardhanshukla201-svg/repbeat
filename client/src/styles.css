@@ -1,53 +1,72 @@
 /* Energy colours follow competition weight plates:
    red 25 kg, blue 20 kg, yellow 15 kg, green 10 kg, white 5 kg. */
 :root {
-  --floor: #1c1f22;
-  --mat: #272b2f;
-  --line: #3b4147;
-  --chalk: #f3f1ea;
-  --muted: #a9b0b6;
-  --e1: #e9e6dc;
-  --e2: #3f9d5b;
-  --e3: #f0bd32;
-  --e4: #2f74d0;
-  --e5: #d9322e;
+  --floor: #15171a;
+  --mat: #22262a;
+  --line: #3d444a;
+  --chalk: #f5f2e9;
+  --muted: #aeb5bb;
+  --e1: #efece2;
+  --e2: #3fa45e;
+  --e3: #f2bd2c;
+  --e4: #2766c4;
+  --e5: #d62b25;
   --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   color-scheme: dark;
   color: var(--chalk);
-  background: var(--floor);
+  /* Rubber gym flooring, with its coloured flecks. */
+  background: var(--floor) url('/floor.svg');
   font: 16px/1.5 'Segoe UI', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-h1, h2, h3, p, ul, ol, fieldset { margin: 0; padding: 0; }
+h1, h2, h3, h4, p, ul, ol, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.05; }
-h1 { font-size: 2.75rem; }
-h2 { font-size: 2rem; }
+h1, h2 { font-family: var(--display); font-weight: 700; line-height: 0.95; }
+h1 { font-size: 2.5rem; }
+h2 { font-size: 2.2rem; }
 h3 { font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+h4 { font-size: 1.05rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .muted { color: var(--muted); font-size: 0.92rem; }
 
-button, input, select {
+button, .button, input, select {
   font: inherit; color: inherit; background: var(--mat);
-  border: 1px solid var(--line); border-radius: 4px; padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line); border-radius: 6px; padding: 0.55rem 0.95rem;
 }
-button { cursor: pointer; white-space: nowrap; }
-button:hover:not(:disabled) { border-color: var(--chalk); }
+a { color: inherit; }
+.button { display: inline-block; text-decoration: none; }
+button, .button { cursor: pointer; white-space: nowrap; transition: border-color 0.2s, background-color 0.2s, scale 0.15s; }
+button:hover:not(:disabled), .button:hover { border-color: var(--chalk); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 .primary { background: var(--chalk); border-color: var(--chalk); color: var(--floor); font-weight: 600; }
 .primary:hover:not(:disabled) { background: #fff; }
+.big { padding: 0.8rem 1.8rem; font: 700 1.5rem/1.1 var(--display); }
+button:active:not(:disabled), .button:active { scale: 0.96; }
 :focus-visible { outline: 3px solid var(--e3); outline-offset: 2px; }
 
-.page { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-.page-header { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+/* clip: plates slide in from beyond the right edge. */
+.page, .live { overflow-x: clip; }
+.page { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+.page-header { position: sticky; top: 0; z-index: 2; background: var(--floor) url('/floor.svg'); display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding: 1rem 0; }
+.page-header img { width: 3rem; height: 3rem; }
+/* The menu stays at the top while you scroll, or at the bottom on a phone. */
+.page-header a { text-decoration: none; }
+.page-header h1 a { display: flex; align-items: center; gap: 0.7rem; }
 nav { display: flex; gap: 0.25rem; }
-nav button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); }
-nav [aria-current] { color: var(--chalk); border-color: var(--chalk); }
+nav a { position: relative; padding: 0.55rem 0.95rem; color: var(--muted); font: 600 1.3rem var(--display); transition: color 0.2s; }
+nav a:hover { color: var(--chalk); }
+nav [aria-current] { color: var(--chalk); }
+nav [aria-current]::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--chalk); view-transition-name: tab-line; }
+.page-title { font-size: clamp(3rem, 8vw, 5rem); font-weight: 900; }
+.back { display: inline-block; margin-bottom: 1.25rem; padding: 0.3rem 0; color: var(--muted); font-weight: 600; text-decoration: none; }
+.back:hover { color: var(--chalk); }
+.stage-date { color: var(--muted); }
+.stage-actions { margin-top: 1.75rem; align-items: center; }
 .section-header { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
 .section-header select { max-width: 100%; }
 .empty { padding: 3rem 1rem; text-align: center; color: var(--muted); }
-.lead { margin: 0.75rem 0 1.5rem; }
+.lead { margin: 0.75rem 0 1.25rem; font-size: 1.1rem; }
 .banner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; margin-bottom: 1.5rem; background: #5a1f1d; border-radius: 4px; }
 
 /* Lists */
@@ -57,7 +76,7 @@ nav [aria-current] { color: var(--chalk); border-color: var(--chalk); }
 .row-main { flex: 1 1 220px; min-width: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .actions [aria-pressed='true'] { border-color: var(--e2); color: #8fdba6; }
-.start-time { width: 3.2rem; font: 600 1.25rem var(--display); font-variant-numeric: tabular-nums; }
+.start-time { width: 3.4rem; font: 600 1.25rem var(--display); font-variant-numeric: tabular-nums; }
 
 /* Energy */
 .energy-1 { background: var(--e1); color: #1c1f22; }
@@ -65,35 +84,126 @@ nav [aria-current] { color: var(--chalk); border-color: var(--chalk); }
 .energy-3 { background: var(--e3); color: #2a2003; }
 .energy-4 { background: var(--e4); color: #fff; }
 .energy-5 { background: var(--e5); color: #fff; }
+.energy-edge-1 { --edge: var(--e1); }
+.energy-edge-2 { --edge: var(--e2); }
+.energy-edge-3 { --edge: var(--e3); }
+.energy-edge-5 { --edge: var(--e5); }
+
+/* A weight plate with the grooves of a record. Every part is sized in em, so
+   changing the font size resizes the whole plate. */
 .plate {
-  display: inline-grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%;
-  font: 700 1.2rem/1 var(--display); box-shadow: inset 0 0 0 4px rgb(0 0 0 / 0.18);
+  position: relative; display: inline-block; flex: none; width: 2.2em; height: 2.2em; border-radius: 50%;
+  font: 900 1.2rem/1 var(--display); box-shadow: inset 0 0 0 0.2em rgb(0 0 0 / 0.2);
+}
+.plate::before { content: attr(data-energy); position: absolute; inset: 0; display: grid; place-items: center; }
+.plate-big, .plate-live {
+  background-image:
+    radial-gradient(circle, #15171a 0 7%, #c3c8cd 7.5% 14%, rgb(0 0 0 / 0.35) 14.5% 16%, transparent 16.5%),
+    repeating-radial-gradient(circle, transparent 0 2px, rgb(0 0 0 / 0.13) 2.5px 3.5px, transparent 4px 5px);
+  box-shadow: inset 0 0 0 0.16em rgb(0 0 0 / 0.28), 0 0.12em 0.4em rgb(0 0 0 / 0.5);
+}
+.plate-big { font-size: 2.6rem; }
+/* Like a real plate, the number is at the top and upside down at the bottom. */
+.plate-big::before, .plate-big::after, .plate-live::before, .plate-live::after {
+  content: attr(data-energy); position: absolute; inset: 0.24em 0 auto; display: block; text-align: center; font-size: 0.68em;
+}
+.plate-big::after, .plate-live::after { inset: auto 0 0.24em; transform: rotate(180deg); }
+
+/* Barbell */
+.barbell {
+  position: relative; height: var(--bar-height, 200px); padding: 0 3%;
+  background: linear-gradient(#777e85, #e7eaec 35%, #9ba2a9 60%, #50565c) center / 100% 14px no-repeat;
+}
+.barbell::before { /* the collar the plates rest against */
+  content: ''; position: absolute; left: calc(3% - 16px); top: calc(50% - 24px); width: 12px; height: 48px;
+  border-radius: 3px; background: linear-gradient(#777e85, #e7eaec 35%, #9ba2a9 60%, #50565c);
+}
+.barbell-sleeve { position: relative; height: 100%; }
+.barbell-plate {
+  position: absolute; top: 50%; height: var(--tall); padding: 0; translate: 0 -50%;
+  display: grid; place-items: center; overflow: hidden;
+  border: 0; border-inline: 1px solid var(--floor); border-radius: 8px;
+  font: 900 clamp(1.3rem, 4vw, 3.2rem)/1 var(--display);
+  background-image: linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 7px calc(100% - 7px), rgb(0 0 0 / 0.35));
+  animation: load-plate 0.45s calc(var(--order) * 55ms) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+.barbell-plate.energy-1 { --tall: 34%; }
+.barbell-plate.energy-2 { --tall: 48%; }
+.barbell-plate.energy-3 { --tall: 64%; }
+.barbell-plate.energy-4 { --tall: 82%; }
+.barbell-plate.energy-5 { --tall: 100%; }
+@keyframes load-plate { from { opacity: 0; transform: translateX(140px); } }
+
+/* Moving between screens. A part with a name glides from its old place to its
+   new one, and everything else cross-fades. See transition.js. */
+.page-header { view-transition-name: header; }
+.stage .barbell, .timeline .barbell { view-transition-name: barbell; }
+.stage-title h2 { view-transition-name: big-title; }
+::view-transition { pointer-events: none; } /* clicks still work while it moves */
+::view-transition-group(*) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+::view-transition-old(barbell), ::view-transition-new(barbell) { height: 100%; }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Rows rise into place as they scroll into view. */
+@supports (animation-timeline: view()) {
+  .setlist .row, .record { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
 }
 
-/* Workout blocks */
-.workout { padding-bottom: 1.1rem; }
-.block-strip { display: flex; flex-wrap: wrap; gap: 3px; }
-.block-strip li { flex: 1 1 110px; padding: 0.5rem 0.7rem; background: var(--mat); border-top: 4px solid var(--e1); overflow-wrap: anywhere; }
-.block-strip .block-light { border-color: var(--e3); }
-.block-strip .block-heavy { border-color: var(--e5); }
-.block-strip strong, .block-strip span { display: block; }
-.block-strip span { color: var(--muted); font-size: 0.85rem; }
+/* Workouts */
+.stage { margin-bottom: 4rem; }
+.stage-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.5rem 2rem; margin-bottom: 2.75rem; }
+.stage-title h2 { font-size: clamp(3.5rem, 11vw, 8rem); font-weight: 900; line-height: 0.85; overflow-wrap: anywhere; min-width: 0; }
+.stage-minutes { font: 600 2.2rem/1 var(--display); }
+.stage .barbell { --bar-height: clamp(180px, 30vw, 320px); }
+.block-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 1.5rem 0; }
+.block-legend li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; overflow-wrap: anywhere; }
+.swatch { flex: none; width: 0.6rem; height: 1.3rem; border-radius: 3px; }
+.rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0.75rem; }
+.rack a {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; align-items: baseline;
+  width: 100%; height: 100%; padding: 1rem 1.1rem 1.1rem; text-decoration: none;
+  background: var(--mat); border: 1px solid var(--line); border-radius: 6px; transition: border-color 0.2s;
+}
+.rack .barbell-plate { transition: translate 0.35s calc(var(--order) * 30ms) cubic-bezier(0.3, 1.6, 0.5, 1); }
+.rack a:hover .barbell-plate { translate: 0 calc(-50% - 5px); }
+.rack a:hover { border-color: var(--chalk); }
+.rack-name { font: 700 1.6rem/1 var(--display); overflow-wrap: anywhere; }
+.rack .barbell, .rack .timeline { grid-column: 1 / -1; }
+.rack a .barbell { --bar-height: 64px; background-size: 100% 5px; view-transition-name: none; }
+.rack .timeline-blocks { display: none; }
+.rack .barbell::before { display: none; }
+.rack .barbell-plate { font-size: 0; border-radius: 4px; animation: none; }
 
-/* Timeline */
+/* Songs */
+.shelf { margin-bottom: 2.5rem; }
+.shelf-title { margin-bottom: 1rem; font: 700 1.7rem/1 var(--display); }
+.records { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; }
+.record { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem 1.1rem; align-items: center; }
+.record .plate { grid-row: 1 / 3; transition: rotate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.record:hover .plate { rotate: 180deg; }
+.record-text { align-self: end; }
+.record .actions { align-self: start; }
+.record .actions button { padding: 0.3rem 0.7rem; font-size: 0.9rem; }
+
+/* Playlists */
 .timeline { width: 100%; }
-.timeline-songs { position: relative; height: 130px; border-bottom: 2px solid var(--chalk); overflow: hidden; }
-.bar { position: absolute; bottom: 0; padding: 0; border: 0; border-right: 2px solid var(--floor); border-radius: 3px 3px 0 0; }
-button.bar { opacity: 0.45; }
-button.bar:hover, button.bar[aria-current] { opacity: 1; }
-button.bar:focus-visible { outline-offset: -3px; }
-.timeline-blocks { display: flex; margin-top: 0.35rem; }
+.timeline .barbell { --bar-height: clamp(150px, 22vw, 240px); }
+.timeline-blocks { display: flex; margin-top: 0.6rem; padding: 0 3%; }
 .timeline-blocks span { flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 0.4rem; font-size: 0.85rem; color: var(--muted); }
-.playlist-actions { margin: 1.25rem 0; }
-.warnings { margin-bottom: 1.25rem; padding: 0.75rem 1rem; background: #3a3118; border-radius: 4px; }
+.playlist-actions { margin: 1.5rem 0; align-items: center; }
+.warnings { margin-bottom: 1.5rem; padding: 0.75rem 1rem; background: #3a3118; border-radius: 6px; }
+.setlist { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 2rem; padding: 1.25rem 0; border-top: 4px solid var(--edge); }
+.setlist h3 { padding-top: 0.6rem; font: 700 1.7rem/1 var(--display); }
+.setlist h3 .muted { display: block; margin-top: 0.4rem; font: 0.95rem 'Segoe UI', system-ui, sans-serif; }
+.setlist li + li { border-top: 1px solid var(--line); }
+.done-title { font-weight: 900; font-size: clamp(3.5rem, 11vw, 8rem); margin: 1rem 0 2rem; }
 
 /* Forms */
 dialog { width: min(620px, calc(100vw - 1.5rem)); padding: 1.5rem; color: inherit; background: var(--floor); border: 1px solid var(--line); border-radius: 6px; }
 dialog::backdrop { background: rgb(0 0 0 / 0.65); }
+dialog[open] { animation: rise 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+dialog[open]::backdrop { animation: fade-in 0.35s; }
 .dialog-header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 1.25rem; }
 form { display: grid; gap: 1.1rem; }
 form > .primary { justify-self: start; }
@@ -103,14 +213,14 @@ form > .primary { justify-self: start; }
 .field-error { color: #ff9b96; }
 .energy-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .energy-options input { position: absolute; opacity: 0; width: 1px; }
-.energy-options .plate { cursor: pointer; opacity: 0.5; }
+.energy-options .plate { display: block; cursor: pointer; opacity: 0.5; }
 .energy-options input:checked + .plate { opacity: 1; outline: 3px solid var(--chalk); outline-offset: 2px; }
 .energy-options input:focus-visible + .plate { outline: 3px solid var(--e3); }
 .checkbox { display: flex; gap: 0.7rem; align-items: start; }
 .checkbox input { margin-top: 0.35rem; }
 .checkbox .muted { display: block; }
 .block-list { display: grid; gap: 0.5rem; margin-bottom: 0.5rem; }
-.block-list li { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem 4.6rem auto auto; gap: 0.4rem; }
+.block-list li { display: grid; grid-template-columns: minmax(0, 1fr) 8.4rem 4.6rem auto auto; gap: 0.4rem; }
 .block-list + button { justify-self: start; }
 
 .song-search { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
@@ -120,29 +230,73 @@ form > .primary { justify-self: start; }
 .search-results button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: 0.6rem 0.75rem; text-align: left; white-space: normal; border-color: transparent; }
 .search-results span { overflow-wrap: anywhere; }
 
-/* Live session */
-.live { min-height: 100vh; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.25rem clamp(1.25rem, 5vw, 4rem) 2rem; border-top: 12px solid var(--now); }
-.live-energy-1 { --now: var(--e1); }
-.live-energy-2 { --now: var(--e2); }
-.live-energy-3 { --now: var(--e3); }
-.live-energy-4 { --now: var(--e4); }
-.live-energy-5 { --now: var(--e5); }
-.live-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--muted); }
-.live-now { margin: auto 0; }
-.live-now h1 { font-size: clamp(2.8rem, 9vw, 6.5rem); line-height: 0.98; overflow-wrap: anywhere; }
-.live-block { font: 600 1.6rem var(--display); }
-.live-clock { margin-top: 1rem; font: 700 2.4rem var(--display); font-variant-numeric: tabular-nums; }
-.live-clock span { color: var(--muted); font-weight: 600; }
-progress { display: block; width: 100%; height: 8px; margin: 0.5rem 0; appearance: none; border: 0; background: var(--line); }
-progress::-webkit-progress-bar { background: var(--line); }
-progress::-webkit-progress-value { background: var(--now); }
-progress::-moz-progress-bar { background: var(--now); }
-.live-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.live-controls button { padding: 0.9rem 1.5rem; font-size: 1.1rem; }
-.live-controls .heavy-button { background: var(--e5); border-color: var(--e5); color: #fff; font-weight: 700; }
+/* Live session: the whole screen takes the colour of the current song. */
+.live { position: relative; min-height: 100vh; display: flex; flex-direction: column; transition: background-color 0s 0.8s; }
+.live > * { position: relative; }
+/* The page keeps the old colour for 0.8 s while this circle covers it. */
+.live > .live-flood { position: absolute; inset: 0; animation: flood 0.8s cubic-bezier(0.5, 0, 0.2, 1); }
+@keyframes flood { from { clip-path: circle(0 at 80% 35%); } to { clip-path: circle(130% at 80% 35%); } }
+.live-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem clamp(1.25rem, 5vw, 4rem); font-weight: 600; }
+.live-top button { background: var(--floor); border-color: var(--floor); color: var(--chalk); font: 700 1.3rem/1.1 var(--display); }
+.live-top button:hover { border-color: var(--chalk); }
+.live-now {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center;
+  padding: 1rem clamp(1.25rem, 5vw, 4rem) 2.5rem; animation: drop-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes drop-in { from { opacity: 0; transform: translateY(30px); } }
+/* The hardest songs land like a dropped bar. */
+.energy-5 .live-now h1 { transform-origin: left; animation: slam 0.6s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+@keyframes slam { from { opacity: 0; transform: scale(1.7); } }
+/* The bars sit behind the text, on the floor of the coloured area. */
+.live-now { isolation: isolate; }
+.sound-bars { position: absolute; inset: auto 0 0; z-index: -1; width: 100%; height: 75%; color: #fff; opacity: 0.3; }
+.energy-4 .sound-bars, .energy-5 .sound-bars { color: #000; opacity: 0.2; } /* keeps white text readable */
+.live-now h1 { margin: 0.4rem 0 0.8rem; font-size: clamp(2.8rem, min(9vw, 15vh), 8.5rem); font-weight: 900; line-height: 0.86; overflow-wrap: anywhere; }
+.live-block { font: 600 1.8rem/1 var(--display); }
+.live-clock { margin-top: 1.25rem; font: 900 2.8rem/1 var(--display); font-variant-numeric: tabular-nums; }
+progress { display: block; width: 100%; height: 12px; margin: 0.75rem 0; appearance: none; border: 0; border-radius: 6px; overflow: hidden; background: rgb(0 0 0 / 0.25); color: inherit; }
+progress::-webkit-progress-bar { background: rgb(0 0 0 / 0.25); }
+progress::-webkit-progress-value { background: currentColor; }
+progress::-moz-progress-bar { background: currentColor; }
 
-@media (max-width: 600px) {
+.plate-live { font-size: clamp(4.5rem, min(13vw, 21vh), 11rem); box-shadow: inset 0 0 0 0.16em rgb(0 0 0 / 0.28), 0 0 0.3em rgb(0 0 0 / 0.35); animation: spin 6s linear infinite paused; }
+.is-playing .plate-live { animation: spin 6s linear infinite, ring calc(var(--beat) * 2) ease-out infinite; }
+@keyframes ring { from { outline: 5px solid currentColor; outline-offset: 0; } to { outline: 5px solid transparent; outline-offset: 44px; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.live-deck { display: grid; gap: 1.5rem; padding: 1.5rem clamp(1.25rem, 5vw, 4rem) 2rem; color: var(--chalk); background: var(--floor) url('/floor.svg'); }
+.live-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.live-controls button { padding: 0.8rem 1.6rem; font: 700 1.5rem/1.1 var(--display); }
+.live-controls .heavy-button { background: var(--e5); border-color: var(--e5); color: #fff; }
+.live-controls p { margin-left: 0.75rem; }
+.live .barbell { --bar-height: clamp(90px, 15vh, 140px); }
+button.barbell-plate { filter: brightness(0.5); transition: filter 0.2s; }
+button.barbell-plate:hover, button.barbell-plate[aria-current] { filter: none; }
+button.barbell-plate:focus-visible { outline-offset: -3px; }
+/* The current plate thumps at the tempo RepBeat uses for this energy. */
+.is-playing button.barbell-plate[aria-current] { animation: thump var(--beat) ease-out infinite; }
+@keyframes thump { 0% { scale: 1 1.1; } 60% { scale: 1; } }
+
+@media (max-width: 700px) {
+  .actions .big { flex: 1 1 100%; text-align: center; }
+  .page { padding-bottom: 7rem; }
+  .page-header { position: relative; }
+  nav {
+    position: fixed; inset: auto 0 0; z-index: 2; justify-content: space-around; gap: 0; view-transition-name: menu;
+    padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom)); background: var(--mat); border-top: 1px solid var(--line);
+  }
+  nav a { flex: 1; text-align: center; padding: 0.7rem 0.2rem; }
+  .setlist { grid-template-columns: minmax(0, 1fr); }
+  .setlist .row { flex-wrap: nowrap; }
+  .setlist .row-main { flex-basis: 0; }
+  .live-now { grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .plate-live { order: -1; }
+  .live-controls button { flex: 1 1 40%; }
+  .live-controls p { flex-basis: 100%; margin: 0; }
   .block-list li { grid-template-columns: 1fr 1fr; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
   .block-list li > :first-child { grid-column: 1 / -1; }
-  .live-controls button { flex: 1 1 40%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; }
 }

@@ -1,18 +1,11 @@
 import { useState } from 'react';
 import { readDuration } from '../audioStore.js';
-import { formatTime, parseTime } from '../format.js';
+import { ENERGY_NAMES, formatTime, parseTime } from '../format.js';
 import { RequestError } from '../api.js';
 import { useForm } from '../useForm.js';
+import EnergyPlate from './EnergyPlate.jsx';
 import Field from './Field.jsx';
 import SongSearch from './SongSearch.jsx';
-
-const ENERGY_HINTS = {
-  1: 'Soft and slow',
-  2: 'Relaxed',
-  3: 'Steady',
-  4: 'Pumped up',
-  5: 'Maximum hype',
-};
 
 export default function SongForm({ song, hasAudio, onSubmit }) {
   const [file, setFile] = useState(null);
@@ -85,17 +78,17 @@ export default function SongForm({ song, hasAudio, onSubmit }) {
           <legend className="field-label">Energy</legend>
           <div className="energy-options">
             {[1, 2, 3, 4, 5].map((level) => (
-              <label key={level} title={ENERGY_HINTS[level]}>
+              <label key={level} title={ENERGY_NAMES[level]}>
                 <input
                   type="radio"
                   name="energy"
                   checked={values.energy === level}
                   onChange={() => setValue('energy', level)}
                 />
-                <span className={`plate energy-${level}`}>{level}</span>
+                <EnergyPlate energy={level} />
               </label>
             ))}
-            <span className="muted">{ENERGY_HINTS[values.energy]}</span>
+            <span className="muted">{ENERGY_NAMES[values.energy]}</span>
           </div>
         </fieldset>
         <label className="checkbox">

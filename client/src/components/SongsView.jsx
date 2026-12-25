@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { songsApi } from '../api.js';
 import { deleteAudio, listAudioIds, saveAudio } from '../audioStore.js';
-import { formatTime } from '../format.js';
+import { ENERGY_NAMES, formatTime } from '../format.js';
 import Dialog from './Dialog.jsx';
 import EnergyPlate from './EnergyPlate.jsx';
 import SongForm from './SongForm.jsx';
@@ -16,6 +16,7 @@ export default function SongsView({ songs, reload, runAction }) {
   }, [loadAudioIds]);
 
   const isNew = editing === 'new';
+  const levels = [5, 4, 3, 2, 1].filter((level) => songs.some((song) => song.energy === level));
 
   async function saveSong(values, file) {
     const saved = isNew ? await songsApi.create(values) : await songsApi.update(editing._id, values);
@@ -41,38 +42,43 @@ export default function SongsView({ songs, reload, runAction }) {
   return (
     <section>
       <div className="section-header">
-        <h2>Songs</h2>
+        <h2 className="page-title">Songs</h2>
         <button className="primary" onClick={() => setEditing('new')}>Add song</button>
       </div>
 
       {songs.length === 0 && <p className="empty">No songs yet. Start with one you always lift to.</p>}
 
-      <ul className="rows">
-        {songs.map((song) => (
-          <li key={song._id} className="row">
-            <EnergyPlate energy={song.energy} />
-            <div className="row-main">
-              <h3>{song.title}</h3>
-              <p className="muted">
-                {[song.artist, formatTime(song.durationSec), audioIds.includes(song._id) && 'has audio']
-                  .filter(Boolean)
-                  .join(', ')}
-              </p>
-            </div>
-            <div className="actions">
-              <button
-                aria-pressed={song.proven}
-                title={song.proven ? 'Can play during heavy sets' : 'Will not play during heavy sets'}
-                onClick={() => runAction(() => songsApi.update(song._id, { proven: !song.proven }))}
-              >
-                {song.proven ? 'Proven' : 'New'}
-              </button>
-              <button onClick={() => setEditing(song)}>Edit</button>
-              <button onClick={() => removeSong(song)}>Delete</button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      {levels.map((level) => (
+        <section key={level} className="shelf">
+          <h3 className="shelf-title">{ENERGY_NAMES[level]}</h3>
+          <ul className="records">
+            {songs.filter((song) => song.energy === level).map((song) => (
+              <li key={song._id} className="record" style={{ viewTransitionName: `song-${song._id}` }}>
+                <EnergyPlate energy={song.energy} className="plate-big" />
+                <div className="record-text">
+                  <h4>{song.title}</h4>
+                  <p className="muted">
+                    {[song.artist, formatTime(song.durationSec), audioIds.includes(song._id) && 'has audio']
+                      .filter(Boolean)
+                      .join(', ')}
+                  </p>
+                </div>
+                <div className="actions">
+                  <button
+                    aria-pressed={song.proven}
+                    title={song.proven ? 'Can play during heavy sets' : 'Will not play during heavy sets'}
+                    onClick={() => runAction(() => songsApi.update(song._id, { proven: !song.proven }))}
+                  >
+                    {song.proven ? 'Proven' : 'New'}
+                  </button>
+                  <button onClick={() => setEditing(song)}>Edit</button>
+                  <button onClick={() => removeSong(song)}>Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {editing && (
         <Dialog title={isNew ? 'Add song' : 'Edit song'} onClose={() => { setEditing(null); reload(); }}>

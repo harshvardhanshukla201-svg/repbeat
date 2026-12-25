@@ -4,7 +4,13 @@ RepBeat builds a playlist around your workout, so soft songs play while you warm
 
 **The problem:** I warm up to slow, soft songs and lift heavy to gym hardstyle mixes and anime motivation tracks. A normal playlist doesn't know where I am in my workout, so a hype song gets wasted on a rest period and a slow one starts during a heavy set.
 
-![A 41-minute leg day playlist, with one bar per song showing its energy](docs/playlist.jpg)
+![A 41-minute leg day drawn as a loaded barbell, with one plate per block](docs/workout.jpg)
+
+Every workout is drawn as a loaded barbell, which also looks like a sound wave. Wider plates last longer, and taller plates have more energy. The colours follow competition weight plates.
+
+| Playlist, one plate per song | Songs, as plates with record grooves |
+| --- | --- |
+| ![A leg day playlist as a barbell](docs/playlist.jpg) | ![Song library grouped by energy](docs/songs.jpg) |
 
 | Live session | On a phone |
 | --- | --- |
@@ -12,13 +18,17 @@ RepBeat builds a playlist around your workout, so soft songs play while you warm
 
 ## Features
 
+- **Separate pages** for home, workouts, songs, playlists and the live session, each with its own address
 - **Workouts** made of blocks: warm-up, heavy, light and cool-down, each with a length
 - **Copy a workout** to make a variation without entering every block again
-- **Song library** with an energy rating from 1 to 5, coloured like competition weight plates
+- **Song library** with an energy rating from 1 to 5, shown as competition weight plates and grouped by hype
 - **Song search** that fills in the title, artist and length, with no login or API key
+- **Hype check** that compares your heavy minutes with the proven songs you have for them
 - **Playlist builder** that matches songs to blocks and gives a reason for every choice
 - **New and proven songs:** a song you haven't tested never plays during a heavy set
-- **Live session** that plays your own audio files, or keeps time while you use another music app
+- **Live session** that turns the whole screen the colour of the song, and plays your own audio files, or keeps time while you use another music app
+- **Generated beat** for songs without an audio file: calm notes at 70 BPM for energy 1, up to a hardstyle-style 150 BPM for energy 5
+- **Sound bars** behind the song title that follow the sound RepBeat is playing
 - **Heavy set now:** jumps straight to a hype song when your rest runs longer or shorter than planned
 - **Playlist history** that stays the same even if you later edit or delete a song
 - Warnings when you need more songs, such as "Heavy squats has about 6 min of repeats"
@@ -30,6 +40,7 @@ RepBeat builds a playlist around your workout, so soft songs play while you warm
 - **React** with Vite and plain CSS
 - **iTunes Search API** for song details
 - **IndexedDB** for audio files, which stay in the browser and are never uploaded
+- **Web Audio API** for the generated beat and sound bars, and **View Transitions** for movement between screens
 - **Tests:** Node's built-in test runner, Supertest and an in-memory MongoDB
 
 ## Setup
@@ -87,11 +98,14 @@ React (client/)  →  /api  →  Express routes  →  controllers  →  Mongoose
 
 ```
 client/src/
-  App.jsx          loads data and switches between screens
+  App.jsx          loads data and picks the page to show
+  route.js         reads the page from the address, so Back and refresh work
   api.js           every request to the server
   audioStore.js    audio files in IndexedDB
   usePlayer.js     plays a session, with audio or a timer
-  components/      screens, forms and the energy timeline
+  sound.js         the generated beat, and the sound levels for the bars
+  transition.js    animates from one screen to the next
+  components/      screens, forms and the barbell drawing
 server/src/
   app.js           Express setup
   server.js        reads settings, connects to MongoDB, starts listening
@@ -136,18 +150,19 @@ Errors always look like `{ "error": { "message": "...", "fields": { "title": "..
 - Song search finds details, not full songs. To hear a song in RepBeat, add your own audio file.
 - Apple limits song search to about 20 searches a minute.
 - A workout whose name is longer than 73 characters can't be copied until it is shortened, because " (copy)" would push it past the 80-character limit.
+- The generated beat is a stand-in, not the real song, and its tempo comes from the energy rating. The sound bars can't follow music playing in another app.
 - There is no Spotify or YouTube playback.
 - The playlist rules and API have automated tests. The React app was checked by hand.
 
 ## AI development experience
 
-I chose the problem and made the design decisions: embedded blocks, playlist snapshots, repeating hype songs, and keeping new songs out of heavy sets. The first version was built from those decisions with AI assistance. I then used Code0 for the tasks below, approving each change before it was saved. I also had AI help reviewing what Code0 proposed.
+I chose the problem and made the design decisions: embedded blocks, playlist snapshots, repeating hype songs, and keeping new songs out of heavy sets. The first version was built from those decisions with AI assistance. I then used Code0 for the tasks below, approving each change before it was saved. I also had AI help reviewing what Code0 proposed, and with the visual redesign that came after these tasks.
 
 | Task | How Code0 helped | What I verified myself | Outcome |
 | --- | --- | --- | --- |
 | **1. Understand how a playlist is built** | Traced the path from the Build playlist button to the saved playlist, across the React and Express code | Searched the project for the functions it named. `generatePlaylist` is in `App.jsx`, not `api.js` as it said. It also never named `workoutRoutes.js`, which connects the request to the controller | A mostly correct explanation, with one wrong file and one missing step |
 | **2. Copy a workout: API** | Wrote `copyWorkout` and its route, reusing the existing `findOrFail` helper | Copied my Leg day by calling the endpoint from PowerShell, then changed squats to 20 minutes in the copy. The original stayed at 15 | Accepted as first proposed |
-| **3. Copy a workout: button** | Added the request to `api.js` and a Copy button to the Workouts page | Checked that the button appears on every workout and that editing a workout still saves | The first version was rejected. It put `${id}` inside normal quotes, so the real id would never be filled in, which would have broken editing and deleting too. The corrected version was accepted |
+| **3. Copy a workout: button** | Added the request to `api.js` and a Copy button to the Workouts page | Checked that the button appeared on every workout and that editing a workout still saved | The first version was rejected. It put `${id}` inside normal quotes, so the real id would never be filled in, which would have broken editing and deleting too. The corrected version was accepted |
 | **4. Tests for copying** | Wrote three tests: a correct copy, a copy that is independent of the original, and an unknown id | Ran all 27 tests. Then I changed the copied name on purpose, saw one test fail, restored it and saw all 27 pass | The first version was rejected because it used a block type and a route that don't exist. The corrected tests were accepted |
 
 What I took from this: Code0 was quick at finding its way around the code and writing small changes, but it sometimes guessed at details. Reading each change before approving it, and running it afterwards, caught those mistakes.

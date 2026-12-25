@@ -5,6 +5,17 @@ export const BLOCK_TYPES = {
   cooldown: 'Cool-down',
 };
 
+/** How big each kind of block is drawn. The playlist rules are on the server. */
+export const BLOCK_ENERGY = { warmup: 2, heavy: 5, light: 3, cooldown: 1 };
+
+export const ENERGY_NAMES = {
+  1: 'Soft and slow',
+  2: 'Relaxed',
+  3: 'Steady',
+  4: 'Pumped up',
+  5: 'Maximum hype',
+};
+
 /** 214 -> "3:34" */
 export function formatTime(totalSeconds) {
   const seconds = Math.max(0, Math.floor(totalSeconds));

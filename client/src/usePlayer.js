@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAudio } from './audioStore.js';
+import { connectAudio } from './sound.js';
 
 /**
  * Plays a playlist from start to finish.
@@ -70,6 +71,7 @@ export function usePlayer(entries) {
     audio.addEventListener('timeupdate', onTime);
     audio.addEventListener('ended', next);
     audio.addEventListener('error', onError);
+    connectAudio(audio);
     audio.play().catch((err) => {
       if (err.name === 'NotAllowedError') setPlaying(false); // the browser wants a click first
     });
