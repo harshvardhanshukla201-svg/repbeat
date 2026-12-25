@@ -13,6 +13,7 @@ RepBeat builds a playlist around your workout, so soft songs play while you warm
 ## Features
 
 - **Workouts** made of blocks: warm-up, heavy, light and cool-down, each with a length
+- **Copy a workout** to make a variation without entering every block again
 - **Song library** with an energy rating from 1 to 5, coloured like competition weight plates
 - **Song search** that fills in the title, artist and length, with no login or API key
 - **Playlist builder** that matches songs to blocks and gives a reason for every choice
@@ -61,7 +62,7 @@ For a production-style run, use `npm run build` and then `npm start`. Express se
 npm test
 ```
 
-There are 24 tests: 12 for the playlist rules, and 12 for the API, its validation, song search and what is saved. Song search is tested with a stand-in for Apple's service, so the tests don't need the internet for it. They use the same MongoDB binary as `npm run local`.
+There are 27 tests: 12 for the playlist rules, and 15 for the API, its validation, song search and what is saved. Song search is tested with a stand-in for Apple's service, so the tests don't need the internet for it. They use the same MongoDB binary as `npm run local`.
 
 ## How the playlist is built
 
@@ -119,6 +120,7 @@ server/tests/      automated tests
 | PATCH, DELETE | `/api/songs/:id` | Edit or delete a song |
 | GET, POST | `/api/workouts` | List or add workouts |
 | PATCH, DELETE | `/api/workouts/:id` | Edit or delete a workout |
+| POST | `/api/workouts/:id/copy` | Save a copy of a workout |
 | POST | `/api/workouts/:id/playlists` | Build and save a playlist |
 | GET | `/api/playlists` | List the 50 newest playlists |
 | GET, DELETE | `/api/playlists/:id` | Get or delete a playlist |
@@ -133,17 +135,19 @@ Errors always look like `{ "error": { "message": "...", "fields": { "title": "..
 - Phones may pause the page when the screen locks.
 - Song search finds details, not full songs. To hear a song in RepBeat, add your own audio file.
 - Apple limits song search to about 20 searches a minute.
+- A workout whose name is longer than 73 characters can't be copied until it is shortened, because " (copy)" would push it past the 80-character limit.
 - There is no Spotify or YouTube playback.
 - The playlist rules and API have automated tests. The React app was checked by hand.
 
 ## AI development experience
 
-I chose the problem and made the design decisions: embedded blocks, playlist snapshots, repeating hype songs, and keeping new songs out of heavy sets. The first version was built from those decisions with AI assistance. I then used Code0 for the tasks below.
-
-<!-- TODO: fill in from your own Code0 sessions, then delete this comment. -->
+I chose the problem and made the design decisions: embedded blocks, playlist snapshots, repeating hype songs, and keeping new songs out of heavy sets. The first version was built from those decisions with AI assistance. I then used Code0 for the tasks below, approving each change before it was saved. I also had AI help reviewing what Code0 proposed.
 
 | Task | How Code0 helped | What I verified myself | Outcome |
 | --- | --- | --- | --- |
-| TODO | TODO | TODO | TODO |
-| TODO | TODO | TODO | TODO |
-| TODO | TODO | TODO | TODO |
+| **1. Understand how a playlist is built** | Traced the path from the Build playlist button to the saved playlist, across the React and Express code | Searched the project for the functions it named. `generatePlaylist` is in `App.jsx`, not `api.js` as it said. It also never named `workoutRoutes.js`, which connects the request to the controller | A mostly correct explanation, with one wrong file and one missing step |
+| **2. Copy a workout: API** | Wrote `copyWorkout` and its route, reusing the existing `findOrFail` helper | Copied my Leg day by calling the endpoint from PowerShell, then changed squats to 20 minutes in the copy. The original stayed at 15 | Accepted as first proposed |
+| **3. Copy a workout: button** | Added the request to `api.js` and a Copy button to the Workouts page | Checked that the button appears on every workout and that editing a workout still saves | The first version was rejected. It put `${id}` inside normal quotes, so the real id would never be filled in, which would have broken editing and deleting too. The corrected version was accepted |
+| **4. Tests for copying** | Wrote three tests: a correct copy, a copy that is independent of the original, and an unknown id | Ran all 27 tests. Then I changed the copied name on purpose, saw one test fail, restored it and saw all 27 pass | The first version was rejected because it used a block type and a route that don't exist. The corrected tests were accepted |
+
+What I took from this: Code0 was quick at finding its way around the code and writing small changes, but it sometimes guessed at details. Reading each change before approving it, and running it afterwards, caught those mistakes.

@@ -20,6 +20,10 @@ export default function WorkoutsView({ workouts, reload, runAction, onGenerate }
     }
   }
 
+  function copyWorkout(workout) {
+    runAction(() => workoutsApi.copy(workout._id));
+  }
+
   return (
     <section>
       <div className="section-header">
@@ -40,6 +44,7 @@ export default function WorkoutsView({ workouts, reload, runAction, onGenerate }
               <div className="actions">
                 <button className="primary" onClick={() => onGenerate(workout._id)}>Build playlist</button>
                 <button onClick={() => setEditing(workout)}>Edit</button>
+                <button onClick={() => copyWorkout(workout)}>Copy</button>
                 <button onClick={() => removeWorkout(workout)}>Delete</button>
               </div>
             </div>

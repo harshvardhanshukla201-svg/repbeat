@@ -99,6 +99,47 @@ describe('workouts', () => {
       .expect(400);
     assert.deepEqual(Object.keys(res.body.error.fields).sort(), ['blocks.0.minutes', 'blocks.0.type']);
   });
+
+  test('copy workout returns 201 with new name and different id', async () => {
+    const workout = await post('/api/workouts', WORKOUT);
+
+    const copyRes = await request(app)
+      .post(`/api/workouts/${workout._id}/copy`)
+      .expect(201);
+
+    assert.equal(copyRes.body.name, 'Leg day (copy)');
+    assert.deepEqual(copyRes.body.blocks, WORKOUT.blocks);
+    assert.notEqual(copyRes.body._id, workout._id);
+  });
+
+  test('editing the copy does not affect the original', async () => {
+    const workout = await post('/api/workouts', WORKOUT);
+    const copyRes = await request(app)
+      .post(`/api/workouts/${workout._id}/copy`)
+      .expect(201);
+    const copyId = copyRes.body._id;
+
+    await request(app)
+      .patch(`/api/workouts/${copyId}`)
+      .send({ name: 'Edited copy', blocks: [{ label: 'Running', type: 'light', minutes: 30 }] })
+      .expect(200);
+
+    const list = await request(app).get('/api/workouts').expect(200);
+    const original = list.body.find((w) => w._id === workout._id);
+    const copy = list.body.find((w) => w._id === copyId);
+
+    assert.equal(original.name, 'Leg day');
+    assert.deepEqual(original.blocks, WORKOUT.blocks);
+    assert.equal(copy.name, 'Edited copy');
+    assert.deepEqual(copy.blocks, [{ label: 'Running', type: 'light', minutes: 30 }]);
+  });
+
+  test('copying non-existent workout id returns 404 and creates nothing', async () => {
+    await request(app).post(`/api/workouts/${MISSING_ID}/copy`).expect(404);
+
+    const allWorkouts = await request(app).get('/api/workouts').expect(200);
+    assert.equal(allWorkouts.body.length, 0);
+  });
 });
 
 describe('playlists', () => {

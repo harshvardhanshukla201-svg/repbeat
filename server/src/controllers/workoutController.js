@@ -22,3 +22,12 @@ export async function deleteWorkout(req, res) {
   await workout.deleteOne();
   res.status(204).end();
 }
+
+export async function copyWorkout(req, res) {
+  const workout = await findOrFail(Workout, req.params.id);
+  const { name, blocks } = workout.toObject();
+  res.status(201).json(await Workout.create({
+    name: `${name} (copy)`,
+    blocks,
+  }));
+}
