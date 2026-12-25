@@ -27,6 +27,7 @@ Every workout is drawn as a loaded barbell, which also looks like a sound wave. 
 - **Playlist builder** that matches songs to blocks and gives a reason for every choice
 - **New and proven songs:** a song you haven't tested never plays during a heavy set
 - **Live session** that turns the whole screen the colour of the song, and plays your own audio files, or keeps time while you use another music app
+- **Optional Spotify login** that searches Spotify and plays the full songs, for Premium accounts
 - **Generated beat** for songs without an audio file: calm notes at 70 BPM for energy 1, up to a hardstyle-style 150 BPM for energy 5
 - **Sound bars** behind the song title that follow the sound RepBeat is playing
 - **Heavy set now:** jumps straight to a hype song when your rest runs longer or shorter than planned
@@ -39,6 +40,7 @@ Every workout is drawn as a loaded barbell, which also looks like a sound wave. 
 - **Express 5** on **Node.js**
 - **React** with Vite and plain CSS
 - **iTunes Search API** for song details
+- **Spotify Web API and Web Playback SDK** (optional), with an OAuth login that needs no client secret
 - **IndexedDB** for audio files, which stay in the browser and are never uploaded
 - **Web Audio API** for the generated beat and sound bars, and **View Transitions** for movement between screens
 - **Tests:** Node's built-in test runner, Supertest and an in-memory MongoDB
@@ -67,13 +69,21 @@ Open http://localhost:5173. This downloads a MongoDB binary on the first run (ov
 
 For a production-style run, use `npm run build` and then `npm start`. Express serves the API and the built React app together at http://localhost:5000.
 
+### Optional: Spotify
+
+RepBeat works fully without this. Spotify limits new apps to the owner and five people they add, so you need your own Client ID to try it:
+
+1. Create an app in the [Spotify dashboard](https://developer.spotify.com/dashboard) with a Premium account. Use `http://127.0.0.1:5173/` as the redirect address.
+2. Copy `client/.env.example` to `client/.env` and paste in the Client ID. The Client Secret is not needed.
+3. Restart RepBeat, open http://127.0.0.1:5173 and select **Connect Spotify** at the bottom of the page.
+
 ### Tests
 
 ```bash
 npm test
 ```
 
-There are 27 tests: 12 for the playlist rules, and 15 for the API, its validation, song search and what is saved. Song search is tested with a stand-in for Apple's service, so the tests don't need the internet for it. They use the same MongoDB binary as `npm run local`.
+There are 32 tests: 12 for the playlist rules, 4 for matching songs to Spotify, and 16 for the API, its validation, song search and what is saved. Song search is tested with a stand-in for Apple's service, so the tests don't need the internet for it. They use the same MongoDB binary as `npm run local`.
 
 ## How the playlist is built
 
@@ -103,6 +113,8 @@ client/src/
   api.js           every request to the server
   audioStore.js    audio files in IndexedDB
   usePlayer.js     plays a session, with audio or a timer
+  spotify.js       the optional Spotify login, search and playback
+  songMatch.js     decides whether a Spotify result is the same song
   sound.js         the generated beat, and the sound levels for the bars
   transition.js    animates from one screen to the next
   components/      screens, forms and the barbell drawing
@@ -151,12 +163,14 @@ Errors always look like `{ "error": { "message": "...", "fields": { "title": "..
 - Apple limits song search to about 20 searches a minute.
 - A workout whose name is longer than 73 characters can't be copied until it is shortened, because " (copy)" would push it past the 80-character limit.
 - The generated beat is a stand-in, not the real song, and its tempo comes from the energy rating. The sound bars can't follow music playing in another app.
-- There is no Spotify or YouTube playback.
+- Spotify playback needs Premium and an app you register yourself. It was tested by hand with one account.
+- RepBeat only links a song to Spotify when the title matches and the length is within 15 seconds. It leaves the rest for you to choose.
+- The sound bars don't run during Spotify songs, because Spotify doesn't share the sound with other apps.
 - The playlist rules and API have automated tests. The React app was checked by hand.
 
 ## AI development experience
 
-I chose the problem and made the design decisions: embedded blocks, playlist snapshots, repeating hype songs, and keeping new songs out of heavy sets. The first version was built from those decisions with AI assistance. I then used Code0 for the tasks below, approving each change before it was saved. I also had AI help reviewing what Code0 proposed, and with the visual redesign that came after these tasks.
+I chose the problem and made the design decisions: embedded blocks, playlist snapshots, repeating hype songs, and keeping new songs out of heavy sets. The first version was built from those decisions with AI assistance. I then used Code0 for the tasks below, approving each change before it was saved. I also had AI help reviewing what Code0 proposed, and with the visual redesign and Spotify option that came after these tasks.
 
 | Task | How Code0 helped | What I verified myself | Outcome |
 | --- | --- | --- | --- |

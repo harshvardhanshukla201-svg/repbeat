@@ -4,10 +4,12 @@ import HomeView from './components/HomeView.jsx';
 import LiveSession from './components/LiveSession.jsx';
 import PlaylistPage from './components/PlaylistPage.jsx';
 import PlaylistsView from './components/PlaylistsView.jsx';
+import SpotifyBar from './components/SpotifyBar.jsx';
 import SongsView from './components/SongsView.jsx';
 import WorkoutPage from './components/WorkoutPage.jsx';
 import WorkoutsView from './components/WorkoutsView.jsx';
 import { navigate, useRoute } from './route.js';
+import { spotifyAvailable } from './spotify.js';
 import { withTransition } from './transition.js';
 
 const MENU = [
@@ -133,6 +135,7 @@ export default function App() {
         {!data && !error && <p className="empty">Loading…</p>}
         {data && renderPage()}
       </main>
+      {spotifyAvailable && <SpotifyBar />}
     </div>
   );
 }

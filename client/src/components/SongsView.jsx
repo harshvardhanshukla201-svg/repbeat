@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { songsApi } from '../api.js';
 import { deleteAudio, listAudioIds, saveAudio } from '../audioStore.js';
 import { ENERGY_NAMES, formatTime } from '../format.js';
+import { findOnSpotify, spotifyLink, useSpotifyConnected } from '../spotify.js';
 import Dialog from './Dialog.jsx';
 import EnergyPlate from './EnergyPlate.jsx';
 import SongForm from './SongForm.jsx';
@@ -15,6 +16,9 @@ export default function SongsView({ songs, reload, runAction }) {
     loadAudioIds();
   }, [loadAudioIds]);
 
+  const connected = useSpotifyConnected();
+  const [matchNote, setMatchNote] = useState('');
+  const unmatched = songs.filter((song) => !song.spotifyUri);
   const isNew = editing === 'new';
   const levels = [5, 4, 3, 2, 1].filter((level) => songs.some((song) => song.energy === level));
 
@@ -29,6 +33,21 @@ export default function SongsView({ songs, reload, runAction }) {
     }
     await Promise.all([reload(), loadAudioIds()]);
     setEditing(null);
+  }
+
+  async function matchSongs() {
+    let found = 0;
+    await runAction(async () => {
+      for (const [index, song] of unmatched.entries()) {
+        setMatchNote(`Looking for song ${index + 1} of ${unmatched.length}…`);
+        const spotifyUri = await findOnSpotify(song);
+        if (spotifyUri) {
+          await songsApi.update(song._id, { spotifyUri });
+          found += 1;
+        }
+      }
+    });
+    setMatchNote(`Found ${found} of ${unmatched.length}. For the rest, select Edit and search.`);
   }
 
   function removeSong(song) {
@@ -46,6 +65,13 @@ export default function SongsView({ songs, reload, runAction }) {
         <button className="primary" onClick={() => setEditing('new')}>Add song</button>
       </div>
 
+      {connected && (unmatched.length > 0 || matchNote) && (
+        <div className="match-bar">
+          <p role="status">{matchNote || `${unmatched.length} of your songs are not linked to Spotify yet.`}</p>
+          {!matchNote && <button onClick={matchSongs}>Find them on Spotify</button>}
+        </div>
+      )}
+
       {songs.length === 0 && <p className="empty">No songs yet. Start with one you always lift to.</p>}
 
       {levels.map((level) => (
@@ -61,6 +87,7 @@ export default function SongsView({ songs, reload, runAction }) {
                     {[song.artist, formatTime(song.durationSec), audioIds.includes(song._id) && 'has audio']
                       .filter(Boolean)
                       .join(', ')}
+                    {connected && song.spotifyUri && <> <a href={spotifyLink(song.spotifyUri)} target="_blank" rel="noreferrer">Spotify</a></>}
                   </p>
                 </div>
                 <div className="actions">

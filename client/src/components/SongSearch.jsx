@@ -1,21 +1,23 @@
 import { useState } from 'react';
 import { searchSongs } from '../api.js';
 import { formatTime } from '../format.js';
+import { searchSpotify, useSpotifyConnected } from '../spotify.js';
 import { useForm } from '../useForm.js';
 import Field from './Field.jsx';
 
 /** Finds a song online so its details do not have to be typed. */
 export default function SongSearch({ onPick }) {
+  const connected = useSpotifyConnected();
   const [results, setResults] = useState(null); // null until the first search
   const { values, error, saving: searching, setValue, handleSubmit } = useForm(
     { term: '' },
-    async ({ term }) => setResults(await searchSongs(term)),
+    async ({ term }) => setResults(await (connected ? searchSpotify(term) : searchSongs(term))),
   );
 
   return (
     <div className="song-search">
       <form onSubmit={handleSubmit}>
-        <Field label="Find a song" error={error?.message}>
+        <Field label={connected ? 'Find a song on Spotify' : 'Find a song'} error={error?.message}>
           <input
             type="search"
             value={values.term}

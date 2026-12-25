@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { readDuration } from '../audioStore.js';
 import { ENERGY_NAMES, formatTime, parseTime } from '../format.js';
 import { RequestError } from '../api.js';
+import { useSpotifyConnected } from '../spotify.js';
 import { useForm } from '../useForm.js';
 import EnergyPlate from './EnergyPlate.jsx';
 import Field from './Field.jsx';
 import SongSearch from './SongSearch.jsx';
 
 export default function SongForm({ song, hasAudio, onSubmit }) {
+  const connected = useSpotifyConnected();
   const [file, setFile] = useState(null);
   const [fileError, setFileError] = useState('');
 
@@ -18,6 +20,7 @@ export default function SongForm({ song, hasAudio, onSubmit }) {
       length: song ? formatTime(song.durationSec) : '',
       energy: song?.energy ?? 3,
       proven: song?.proven ?? false,
+      spotifyUri: song?.spotifyUri ?? '',
     },
     ({ length, ...rest }) => {
       const durationSec = parseTime(length);
@@ -47,11 +50,13 @@ export default function SongForm({ song, hasAudio, onSubmit }) {
     setValue('title', found.title);
     setValue('artist', found.artist);
     setValue('length', formatTime(found.durationSec));
+    setValue('spotifyUri', found.spotifyUri ?? '');
   }
 
   return (
     <>
-      {!song && <SongSearch onPick={fillFromSearch} />}
+      {/* Searching again while editing also fixes a wrong Spotify match. */}
+      {(!song || connected) && <SongSearch onPick={fillFromSearch} />}
       <form onSubmit={handleSubmit}>
         <Field label="Title" error={error?.fields?.title}>
           <input value={values.title} onChange={(e) => setValue('title', e.target.value)} required maxLength={120} />

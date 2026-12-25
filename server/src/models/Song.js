@@ -30,6 +30,12 @@ const songSchema = new mongoose.Schema(
     // A proven song is one the user already knows and likes.
     // Only proven songs may play in heavy blocks.
     proven: { type: Boolean, default: false },
+    // The same song on Spotify. Empty unless the user connects Spotify.
+    spotifyUri: {
+      type: String,
+      default: '',
+      match: [/^(spotify:track:[A-Za-z0-9]{22})?$/, 'That is not a Spotify track'],
+    },
   },
   { timestamps: true, versionKey: false },
 );

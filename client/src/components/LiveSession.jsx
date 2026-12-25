@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatTime } from '../format.js';
 import { startBeat, TEMPO } from '../sound.js';
+import { allowSound, findOnSpotify, preparePlayer, spotifyLink, useSpotifyConnected } from '../spotify.js';
 import { usePlayer } from '../usePlayer.js';
 import EnergyPlate from './EnergyPlate.jsx';
 import EnergyTimeline from './EnergyTimeline.jsx';
@@ -14,13 +15,33 @@ function findHeavySong({ entries, blocks }, currentIndex) {
 }
 
 export default function LiveSession({ playlist, songs, onProve, onExit }) {
-  const player = usePlayer(playlist.entries);
+  const connected = useSpotifyConnected();
+  const tracks = useRef(new Map()); // song id -> Spotify track, so each is looked up once
+
+  const findTrack = useCallback(async (item) => {
+    const saved = songs.find((song) => song._id === item.song)?.spotifyUri;
+    if (!saved && !tracks.current.has(item.song)) tracks.current.set(item.song, await findOnSpotify(item));
+    return saved || tracks.current.get(item.song);
+  }, [songs]);
+
+  const player = usePlayer(playlist.entries, connected ? findTrack : null);
+
+  // Start Spotify's player early, so the first song does not have to wait.
+  useEffect(() => {
+    if (connected) preparePlayer().catch(() => {}); // playing the song reports any problem
+  }, [connected]);
+
   const { entry, index, elapsed, playing } = player;
   const [beatOn, setBeatOn] = useState(false);
-  const beatPlaying = beatOn && playing && player.hasAudio === false;
+  const beatPlaying = beatOn && playing && player.source === 'none';
 
   // startBeat returns its own stop function, which React calls as the clean-up.
   useEffect(() => (beatPlaying ? startBeat(entry.energy) : undefined), [beatPlaying, entry.energy]);
+
+  function togglePlay() {
+    allowSound();
+    player.setPlaying(!playing);
+  }
 
   function toggleBeat() {
     setBeatOn(!beatOn);
@@ -31,6 +52,7 @@ export default function LiveSession({ playlist, songs, onProve, onExit }) {
   const upNext = playlist.entries[index + 1];
 
   const jumpTo = (nextIndex) => {
+    allowSound();
     player.goTo(nextIndex);
     player.setPlaying(true);
   };
@@ -78,15 +100,19 @@ export default function LiveSession({ playlist, songs, onProve, onExit }) {
 
       {/* The key restarts the entrance animation for every new song. */}
       <div className="live-now" key={index}>
-        {(beatPlaying || (playing && player.hasAudio)) && <SoundBars />}
+        {(beatPlaying || (playing && player.source === 'file')) && <SoundBars />}
         <div>
           <p className="live-block">{playlist.blocks[entry.blockIndex].label}</p>
           <h1>{entry.title}</h1>
           {entry.artist && <p>{entry.artist}</p>}
           <p className="live-clock">{formatTime(elapsed)} / {formatTime(entry.durationSec)}</p>
           <progress max={entry.durationSec} value={Math.min(elapsed, entry.durationSec)} aria-label="Song progress" />
-          {player.hasAudio === false && (
-            <p>No audio file for this song. Play it in your music app, or let RepBeat make a beat.</p>
+          {player.problem && <p role="alert">{player.problem}</p>}
+          {player.source === 'spotify' && (
+            <p>Playing from Spotify. <a href={spotifyLink(player.uri)} target="_blank" rel="noreferrer">Open this song</a></p>
+          )}
+          {player.source === 'none' && (
+            <p>{connected && !player.problem ? 'Spotify has no close match for this song.' : 'No audio file for this song.'} Play it in your music app, or let RepBeat make a beat.</p>
           )}
         </div>
         <EnergyPlate energy={entry.energy} className="plate-live" />
@@ -94,9 +120,9 @@ export default function LiveSession({ playlist, songs, onProve, onExit }) {
 
       <div className="live-deck">
         <div className="live-controls">
-          <button className="primary" onClick={() => player.setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
+          <button className="primary" onClick={togglePlay}>{playing ? 'Pause' : 'Play'}</button>
           <button onClick={player.next}>Skip song</button>
-          {player.hasAudio === false && <button onClick={toggleBeat}>{beatOn ? 'Stop beat' : 'Make a beat'}</button>}
+          {player.source === 'none' && <button onClick={toggleBeat}>{beatOn ? 'Stop beat' : 'Make a beat'}</button>}
           {heavyIndex !== -1 && <button className="heavy-button" onClick={() => jumpTo(heavyIndex)}>Heavy set now</button>}
           <p className="muted">{upNext ? `Next: ${upNext.title}` : 'This is the last song.'}</p>
         </div>

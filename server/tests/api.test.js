@@ -45,6 +45,16 @@ describe('songs', () => {
   });
 });
 
+test('a song can remember its Spotify track, but nothing else', async () => {
+  const spotifyUri = 'spotify:track:4uLU6hMCjMI75M1A2tKUQC';
+  const song = await post('/api/songs', SONG);
+  assert.equal(song.spotifyUri, '');
+  const updated = await request(app).patch(`/api/songs/${song._id}`).send({ spotifyUri }).expect(200);
+  assert.equal(updated.body.spotifyUri, spotifyUri);
+  await request(app).patch(`/api/songs/${song._id}`).send({ spotifyUri: 'https://example.com' }).expect(400);
+  await request(app).patch(`/api/songs/${song._id}`).send({ spotifyUri: '' }).expect(200);
+});
+
 describe('song search', () => {
   // Replaces the call to Apple, so tests never depend on the internet.
   const fakeApple = (t, reply) => {

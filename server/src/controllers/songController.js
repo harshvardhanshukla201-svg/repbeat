@@ -1,7 +1,7 @@
 import { Song } from '../models/Song.js';
 import { findOrFail, pick } from '../helpers.js';
 
-const FIELDS = ['title', 'artist', 'durationSec', 'energy', 'proven'];
+const FIELDS = ['title', 'artist', 'durationSec', 'energy', 'proven', 'spotifyUri'];
 
 export async function listSongs(req, res) {
   res.json(await Song.find().sort({ energy: -1, title: 1 }));
