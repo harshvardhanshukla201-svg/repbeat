@@ -9,8 +9,9 @@ export async function createPlaylist(req, res) {
   const workout = await findOrFail(Workout, req.params.id);
   const songs = await Song.find().lean();
   const { blocks, name } = workout.toObject();
+  const picks = songs.filter((song) => workout.songs.some((id) => id.equals(song._id)));
 
-  const { entries, warnings } = buildPlaylist(blocks, songs);
+  const { entries, warnings } = buildPlaylist(blocks, songs, { picks });
   if (entries.length === 0) {
     throw new ApiError(409, 'None of your songs can be used for this workout yet. Add some songs first.');
   }

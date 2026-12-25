@@ -43,6 +43,11 @@ export const workoutsApi = {
   ...resource('/workouts'),
   copy: (id) => request(`/workouts/${id}/copy`, { method: 'POST' }),
 };
+export const splitsApi = {
+  list: () => request('/splits'),
+  add: (id) => request(`/splits/${id}/workouts`, { method: 'POST' }),
+  remove: (id) => request(`/splits/${id}/workouts`, { method: 'DELETE' }),
+};
 export const searchSongs = (term) => request(`/songs/search?${new URLSearchParams({ term })}`);
 export const playlistsApi = {
   list: () => request('/playlists'),

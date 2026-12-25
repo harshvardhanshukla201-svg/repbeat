@@ -11,15 +11,3 @@ export const sampleSongs = [
   { title: 'One More Plate', artist: 'Sample', durationSec: 209, energy: 4, proven: true },
   { title: 'Unheard Banger', artist: 'Sample', durationSec: 201, energy: 5, proven: false },
 ];
-
-export const sampleWorkouts = [
-  {
-    name: 'Leg day',
-    blocks: [
-      { label: 'Warm-up', type: 'warmup', minutes: 8 },
-      { label: 'Heavy squats', type: 'heavy', minutes: 20 },
-      { label: 'Leg curls', type: 'light', minutes: 8 },
-      { label: 'Stretching', type: 'cooldown', minutes: 5 },
-    ],
-  },
-];

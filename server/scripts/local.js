@@ -7,7 +7,9 @@ import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import { createApp } from '../src/app.js';
 import { Song } from '../src/models/Song.js';
 import { Workout } from '../src/models/Workout.js';
-import { sampleSongs, sampleWorkouts } from './sampleData.js';
+import { saveSplit } from '../src/controllers/splitController.js';
+import { splits } from '../src/data/splits.js';
+import { sampleSongs } from './sampleData.js';
 
 const PORT = 5000; // must match the proxy in client/vite.config.js
 const dbPath = fileURLToPath(new URL('../.data', import.meta.url));
@@ -18,8 +20,8 @@ await mongoose.connect(mongo.getUri('repbeat'));
 
 if ((await Song.countDocuments()) === 0 && (await Workout.countDocuments()) === 0) {
   await Song.create(sampleSongs);
-  await Workout.create(sampleWorkouts);
-  console.log('Added sample songs and a sample workout.');
+  await saveSplit(splits[0]);
+  console.log(`Added sample songs and the ${splits[0].name} split.`);
 }
 
 createApp().listen(PORT, () => console.log(`API running at http://localhost:${PORT}`));

@@ -21,6 +21,7 @@ export default function SongForm({ song, hasAudio, onSubmit }) {
       energy: song?.energy ?? 3,
       proven: song?.proven ?? false,
       spotifyUri: song?.spotifyUri ?? '',
+      artworkUrl: song?.artworkUrl ?? '',
     },
     ({ length, ...rest }) => {
       const durationSec = parseTime(length);
@@ -51,6 +52,7 @@ export default function SongForm({ song, hasAudio, onSubmit }) {
     setValue('artist', found.artist);
     setValue('length', formatTime(found.durationSec));
     setValue('spotifyUri', found.spotifyUri ?? '');
+    setValue('artworkUrl', found.artworkUrl ?? '');
   }
 
   return (

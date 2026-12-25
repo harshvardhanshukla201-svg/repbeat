@@ -3,6 +3,7 @@ import { searchSongs } from '../api.js';
 import { formatTime } from '../format.js';
 import { searchSpotify, useSpotifyConnected } from '../spotify.js';
 import { useForm } from '../useForm.js';
+import Cover from './Cover.jsx';
 import Field from './Field.jsx';
 
 /** Finds a song online so its details do not have to be typed. */
@@ -43,7 +44,8 @@ export default function SongSearch({ onPick }) {
                   setResults(null);
                 }}
               >
-                <span><strong>{song.title}</strong> {song.artist}</span>
+                <Cover url={song.artworkUrl} />
+                <span className="row-main"><strong>{song.title}</strong> {song.artist}</span>
                 <span>{formatTime(song.durationSec)}</span>
               </button>
             </li>

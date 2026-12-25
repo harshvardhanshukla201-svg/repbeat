@@ -1,14 +1,14 @@
 import { formatDateTime } from '../format.js';
 import EnergyTimeline from './EnergyTimeline.jsx';
+import PageHeader from './PageHeader.jsx';
 
 /** Every playlist, newest first. Each one opens its own page. */
 export default function PlaylistsView({ playlists }) {
   return (
     <section>
-      <div className="section-header">
-        <h2 className="page-title">Playlists</h2>
+      <PageHeader title="Playlists" meta="Each plate is a song. Taller means more energy.">
         <a className="button" href="#/workouts">Build from a workout</a>
-      </div>
+      </PageHeader>
 
       {playlists.length === 0 && <p className="empty">No playlists yet. Open a workout and select Build playlist.</p>}
 

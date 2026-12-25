@@ -21,6 +21,8 @@ const blockSchema = new mongoose.Schema(
       min: [1, 'A block must be at least 1 minute long'],
       max: [120, 'A block must be 120 minutes or shorter'],
     },
+    // Sets and reps, such as "4 × 5". Blocks from a weekly split have one.
+    detail: { type: String, trim: true, maxlength: [40, 'Sets and reps must be 40 characters or fewer'] },
   },
   { _id: false },
 );
@@ -42,6 +44,11 @@ const workoutSchema = new mongoose.Schema(
         message: 'A workout needs between 1 and 12 blocks',
       },
     },
+    // Songs chosen for this workout. They are links, so a song can be on many days.
+    songs: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Song' }],
+    // Only set on the days of a weekly split, such as day 4 of 'ppl'.
+    splitId: String,
+    day: { type: Number, min: 1, max: 7 },
   },
   { timestamps: true, versionKey: false },
 );

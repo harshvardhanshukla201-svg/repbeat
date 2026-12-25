@@ -23,15 +23,19 @@ export function findCandidates(songs, blockType) {
   return allowed.filter((song) => distanceFromRange(song.energy, range) === smallest);
 }
 
-/** Chooses the next song: least played first, then best fit or random. */
-function pickSong(candidates, { playCounts, lastSong, remainingSec, random }) {
+/** Chooses the next song: least played first, then your picks, then best fit or random. */
+function pickSong(candidates, { playCounts, lastSong, remainingSec, random, picks }) {
   // Never play the same song twice in a row unless it is the only choice.
   const notLast = candidates.filter((song) => song !== lastSong);
   const pool = notLast.length > 0 ? notLast : candidates;
 
   const plays = (song) => playCounts.get(song) ?? 0;
   const fewestPlays = Math.min(...pool.map(plays));
-  const leastPlayed = pool.filter((song) => plays(song) === fewestPlays);
+  const equallyPlayed = pool.filter((song) => plays(song) === fewestPlays);
+
+  // Songs picked for this workout go first. The rest of the library fills the gaps.
+  const picked = equallyPlayed.filter((song) => picks.includes(song));
+  const leastPlayed = picked.length > 0 ? picked : equallyPlayed;
 
   // Near the end of a block, pick the song that finishes closest to it.
   const longest = Math.max(...leastPlayed.map((song) => song.durationSec));
@@ -42,12 +46,13 @@ function pickSong(candidates, { playCounts, lastSong, remainingSec, random }) {
   return leastPlayed[Math.floor(random() * leastPlayed.length)];
 }
 
-function explainChoice(block, song, isRepeat) {
+function explainChoice(block, song, isRepeat, isPick) {
   const [low, high] = ENERGY_RANGE[block.type];
   const fits = distanceFromRange(song.energy, [low, high]) === 0;
-  const match = fits
+  const start = isPick ? 'You picked this one. ' : '';
+  const match = start + (fits
     ? `${block.label} needs energy ${low}–${high}, and this is a ${song.energy}.`
-    : `${block.label} needs energy ${low}–${high}. This ${song.energy} is the closest you have.`;
+    : `${block.label} needs energy ${low}–${high}. This ${song.energy} is the closest you have.`);
   return isRepeat ? `${match} Repeated because you ran out of other songs that fit.` : match;
 }
 
@@ -69,10 +74,11 @@ function describeProblems(block, candidates, repeatSec) {
 /**
  * @param blocks  [{ label, type, minutes }] in workout order
  * @param songs   [{ title, durationSec, energy, proven, ... }]
- * @param random  returns 0 to 1. Tests pass a fixed function.
+ * @param options.picks   the songs from `songs` that were chosen for this workout
+ * @param options.random  returns 0 to 1. Tests pass a fixed function.
  * @returns { entries, warnings }
  */
-export function buildPlaylist(blocks, songs, random = Math.random) {
+export function buildPlaylist(blocks, songs, { picks = [], random = Math.random } = {}) {
   const entries = [];
   const warnings = [];
   const playCounts = new Map();
@@ -94,7 +100,7 @@ export function buildPlaylist(blocks, songs, random = Math.random) {
     let songsInBlock = 0;
     while (candidates.length > 0) {
       const remainingSec = blockEnd - clock;
-      const song = pickSong(candidates, { playCounts, lastSong, remainingSec, random });
+      const song = pickSong(candidates, { playCounts, lastSong, remainingSec, random, picks });
 
       // Every block gets at least one song. After that, stop if another song
       // would miss the block's planned end by more than stopping now would.
@@ -109,7 +115,7 @@ export function buildPlaylist(blocks, songs, random = Math.random) {
         blockIndex,
         startSec: clock,
         isRepeat,
-        reason: explainChoice(block, song, isRepeat),
+        reason: explainChoice(block, song, isRepeat, picks.includes(song)),
       });
       songsInBlock += 1;
       playCounts.set(song, (playCounts.get(song) ?? 0) + 1);
@@ -120,5 +126,9 @@ export function buildPlaylist(blocks, songs, random = Math.random) {
     warnings.push(...describeProblems(block, candidates, repeatSec));
   });
 
+  const unplayed = picks.filter((song) => !playCounts.has(song)).map((song) => song.title);
+  if (unplayed.length > 0) {
+    warnings.push(`Not played, because no block had room or the right energy: ${unplayed.join(', ')}.`);
+  }
   return { entries, warnings };
 }

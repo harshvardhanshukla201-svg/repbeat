@@ -6,7 +6,7 @@ const playlistSchema = new mongoose.Schema(
   {
     workout: { type: mongoose.Schema.Types.ObjectId, ref: 'Workout', required: true },
     workoutName: { type: String, required: true },
-    blocks: [{ _id: false, label: String, type: { type: String }, minutes: Number }],
+    blocks: [{ _id: false, label: String, type: { type: String }, minutes: Number, detail: String }],
     entries: [
       {
         _id: false,

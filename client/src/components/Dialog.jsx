@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { XIcon } from '@phosphor-icons/react';
 
 /** The browser's own <dialog>, which handles focus trapping and the Escape key. */
 export default function Dialog({ title, onClose, children }) {
@@ -23,7 +24,7 @@ export default function Dialog({ title, onClose, children }) {
     >
       <div className="dialog-header">
         <h2 id="dialog-title">{title}</h2>
-        <button type="button" onClick={onClose}>Close</button>
+        <button type="button" className="icon-button" aria-label="Close" onClick={onClose}><XIcon weight="bold" aria-hidden="true" /></button>
       </div>
       {children}
     </dialog>

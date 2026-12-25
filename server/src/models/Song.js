@@ -36,6 +36,13 @@ const songSchema = new mongoose.Schema(
       default: '',
       match: [/^(spotify:track:[A-Za-z0-9]{22})?$/, 'That is not a Spotify track'],
     },
+    // A link to the album cover. The picture itself stays with Apple or Spotify.
+    artworkUrl: {
+      type: String,
+      default: '',
+      maxlength: 500,
+      match: [/^(https:\/\/\S+)?$/, 'That is not a picture link'],
+    },
   },
   { timestamps: true, versionKey: false },
 );

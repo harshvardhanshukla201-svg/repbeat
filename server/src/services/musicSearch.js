@@ -6,7 +6,7 @@ const SEARCH_URL = 'https://itunes.apple.com/search';
 const STORE_COUNTRY = 'IN';
 const TIMEOUT_MS = 8000;
 
-/** @returns [{ id, title, artist, durationSec }] */
+/** @returns [{ id, title, artist, durationSec, artworkUrl }] */
 export async function searchMusic(term) {
   const query = new URLSearchParams({
     term,
@@ -34,6 +34,8 @@ export async function searchMusic(term) {
       title: track.trackName.slice(0, 120),
       artist: track.artistName.slice(0, 120),
       durationSec: Math.round(track.trackTimeMillis / 1000),
+      // Apple links to a 100-pixel cover. The same address works for larger ones.
+      artworkUrl: track.artworkUrl100?.replace('100x100', '600x600'),
     }))
     .filter((song) => song.durationSec >= 10 && song.durationSec <= 3600);
 }

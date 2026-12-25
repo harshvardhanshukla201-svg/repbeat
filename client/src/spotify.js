@@ -13,7 +13,7 @@ export const spotifyAvailable = Boolean(CLIENT_ID);
 
 const listeners = new Set();
 const readLogin = () => JSON.parse(localStorage.getItem(STORAGE_KEY));
-const isConnected = () => spotifyAvailable && localStorage.getItem(STORAGE_KEY) !== null;
+export const isConnected = () => spotifyAvailable && localStorage.getItem(STORAGE_KEY) !== null;
 
 function subscribe(listener) {
   listeners.add(listener);
@@ -84,7 +84,7 @@ async function finishLogin() {
   window.history.replaceState(null, '', `/${window.location.hash}`); // tidy the address
   if (params.has('spotify')) {
     await connectSpotify();
-    return;
+    await new Promise(() => {}); // the page is about to leave, so wait here
   }
   const saved = JSON.parse(sessionStorage.getItem('spotify-login'));
   sessionStorage.removeItem('spotify-login');
@@ -151,6 +151,7 @@ export async function searchSpotify(term) {
     artist: track.artists.map((artist) => artist.name).join(', ').slice(0, 120),
     durationSec: Math.round(track.duration_ms / 1000),
     spotifyUri: track.uri,
+    artworkUrl: track.album?.images?.[0]?.url,
   }));
 }
 

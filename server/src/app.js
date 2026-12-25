@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import songRoutes from './routes/songRoutes.js';
+import splitRoutes from './routes/splitRoutes.js';
 import workoutRoutes from './routes/workoutRoutes.js';
 import playlistRoutes from './routes/playlistRoutes.js';
 import { errorHandler, notFound } from './middleware/errors.js';
@@ -18,6 +19,7 @@ export function createApp() {
   app.use('/api/songs', songRoutes);
   app.use('/api/workouts', workoutRoutes);
   app.use('/api/playlists', playlistRoutes);
+  app.use('/api/splits', splitRoutes);
   app.use('/api', notFound);
 
   // After `npm run build`, this server also serves the React app.

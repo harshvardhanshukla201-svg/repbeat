@@ -11,10 +11,10 @@ export default function Barbell({ plates, total, currentIndex, onSelect }) {
       <div className="barbell-sleeve">
         {plates.map((plate, index) => {
           const props = {
-            className: `barbell-plate energy-${plate.energy}`,
+            className: `barbell-plate energy-${plate.energy} ${index < currentIndex ? 'is-played' : ''}`,
             style: {
               left: percent(plate.start),
-              width: percent(plate.length),
+              '--length': percent(plate.length),
               '--order': index, // each plate slides on just after the one before
             },
             title: plate.label,

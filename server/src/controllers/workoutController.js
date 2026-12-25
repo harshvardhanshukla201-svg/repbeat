@@ -1,10 +1,10 @@
 import { Workout } from '../models/Workout.js';
 import { findOrFail, pick } from '../helpers.js';
 
-const FIELDS = ['name', 'blocks'];
+const FIELDS = ['name', 'blocks', 'songs'];
 
 export async function listWorkouts(req, res) {
-  res.json(await Workout.find().sort({ createdAt: 1 }));
+  res.json(await Workout.find().sort({ createdAt: 1, day: 1 }));
 }
 
 export async function createWorkout(req, res) {
@@ -25,9 +25,10 @@ export async function deleteWorkout(req, res) {
 
 export async function copyWorkout(req, res) {
   const workout = await findOrFail(Workout, req.params.id);
-  const { name, blocks } = workout.toObject();
+  const { name, blocks, songs } = workout.toObject();
   res.status(201).json(await Workout.create({
     name: `${name} (copy)`,
     blocks,
+    songs,
   }));
 }
