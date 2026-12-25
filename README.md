@@ -56,9 +56,11 @@ Every workout and playlist is drawn as a loaded barbell, which also looks like a
 
 ## Setup
 
-You need Node.js 22.12 or newer.
+You need Git and Node.js 22.12 or newer.
 
 ```bash
+git clone https://github.com/harshvardhanshukla201-svg/repbeat.git
+cd repbeat
 npm run install:all
 ```
 
@@ -208,5 +210,7 @@ I chose the problem and made the design decisions: embedded blocks, playlist sna
 | **2. Copy a workout: API** | Wrote `copyWorkout` and its route, reusing the existing `findOrFail` helper | Copied my Leg day by calling the endpoint from PowerShell, then changed squats to 20 minutes in the copy. The original stayed at 15 | Accepted as first proposed |
 | **3. Copy a workout: button** | Added the request to `api.js` and a Copy button to the Workouts page | Checked that the button appeared on every workout and that editing a workout still saved | The first version was rejected. It put `${id}` inside normal quotes, so the real id would never be filled in, which would have broken editing and deleting too. The corrected version was accepted |
 | **4. Tests for copying** | Wrote three tests: a correct copy, a copy that is independent of the original, and an unknown id | Ran all 27 tests. Then I changed the copied name on purpose, saw one test fail, restored it and saw all 27 pass | The first version was rejected because it used a block type and a route that don't exist. The corrected tests were accepted |
+
+The Copy button from task 3 was first on the Workouts page. Since the redesign, it is on each workout's own page, in `WorkoutPage.jsx`.
 
 What I took from this: Code0 was quick at finding its way around the code and writing small changes, but it sometimes guessed at details. Reading each change before approving it, and running it afterwards, caught those mistakes.
